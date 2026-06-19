@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+python-dotenv
+pydantic-settings
+redis
+transformers
+torch
+pydantic
+pytest
+pytest-asyncio
+httpx
