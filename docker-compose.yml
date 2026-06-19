@@ -1,0 +1,43 @@
+version: '3.8'
+services:
+  redis:
+    image: 'redis:6-alpine'
+    container_name: ai_redis
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai_inference_api
+    ports:
+      - '8000:8000'
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      RATE_LIMIT_AMOUNT: 5
+      RATE_LIMIT_WINDOW_SECONDS: 60
+      MODEL_NAME: distilbert-base-uncased-finetuned-sst-2-english
+      CACHE_TTL_SECONDS: 300
+      API_HOST: 0.0.0.0
+      API_PORT: 8000
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8000/health"] 
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  redis_data:
